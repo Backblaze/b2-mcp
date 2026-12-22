@@ -28,6 +28,13 @@ minimumReleaseAgeExclude:
   - vercel@59.3.0
   - node-forge@1.4.1
 overrides:
+  # ESLint's newer cache graph is quarantined; patch only its glob matcher.
+  'eslint>minimatch': 11.0.10
+  '@eslint/config-array>minimatch': 11.0.10
+  # MCPB pack accepts Zod 4; keep the migration confined to this dev tool.
+  '@anthropic-ai/mcpb>zod': 4.6.7
+  # TSDoc's pinned parser still requests minimatch 10; doc lint supports 11.
+  '@typescript-eslint/typescript-estree>minimatch': 11.0.10
   cross-spawn: '>=7.1.0 <8'
   # ws GHSA-xxxx (1251030, high, dev-only via the MCP inspector/wrangler): fixed in 8.23.0.
   ws: '>=8.23.0 <9'
@@ -63,8 +70,12 @@ overrides:
   '@vercel/hono>path-to-regexp': 8.4.0
   '@vercel/node>path-to-regexp': 6.3.0
   '@vercel/node>undici': '>=6.29.1 <7'
+  # Analyzer 0.16.3 adopts patched Zod 4 without changing the Vercel CLI major.
+  'vercel>@vercel/python-analysis': 0.16.3
+  '@vercel/python>@vercel/python-analysis': 0.16.3
   '@vercel/python-analysis>js-yaml': 4.3.2
-  '@vercel/python-analysis>minimatch': 10.2.3
+  # Local Vercel builds support the patched minimatch 11 API in this analyzer.
+  '@vercel/python-analysis>minimatch': 11.0.10
   '@vercel/python-analysis>smol-toml': '>=1.8.1 <2'
   '@vercel/remix-builder>path-to-regexp': 6.3.0
   '@vercel/rust>smol-toml': '>=1.8.1 <2'
