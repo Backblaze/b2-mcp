@@ -1392,11 +1392,7 @@ describe("supply-chain audit policy", () => {
     chmodSync(fakeNpm, 0o755);
 
     try {
-      const env: NodeJS.ProcessEnv = {
-        ...process.env,
-        PATH: `${dir}${process.platform === "win32" ? ";" : ":"}${process.env.PATH ?? ""}`,
-        B2_MCP_FAKE_NPM_STATE: state,
-      };
+      const env = productionGateEnv(dir, { B2_MCP_FAKE_NPM_STATE: state });
       const result = spawnSync(
         process.execPath,
         ["scripts/production-security-gate.mjs", "--audit-root", target],
@@ -1916,6 +1912,7 @@ describe("supply-chain audit policy", () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("::error::audit-policy: acorn:999000");
     expect(result.stderr).toContain("exception expired on 2026-10-01");
+    expect(result.stderr.match(/exception expired on 2026-10-01/g)).toHaveLength(1);
   });
 
   it.each([
@@ -1940,6 +1937,7 @@ describe("supply-chain audit policy", () => {
     expect(result.status).toBe(0);
     expect(result.stderr).toContain("::warning::audit-policy: acorn:999000");
     expect(result.stderr).toContain("exception expired on 2026-10-01");
+    expect(result.stderr.match(/exception expired on 2026-10-01/g)).toHaveLength(1);
   });
 
   it("still fails for unallowed advisories in warn mode", () => {
@@ -1952,8 +1950,53 @@ describe("supply-chain audit policy", () => {
     expect(result.stderr).toContain("::error::audit-policy: new-vulnerable-package:999001");
   });
 
-  it("ships only documented, unexpired advisory exceptions", () => {
-    const today = new Date().toISOString().slice(0, 10);
+  it.each([
+    [
+      "expired in fail mode",
+      "2026-10-01",
+      "fail",
+      1,
+      "::error::audit-policy: acorn:999000",
+      "exception expired on 2026-10-01",
+    ],
+    [
+      "expired in warn mode",
+      "2026-10-01",
+      "warn",
+      0,
+      "::warning::audit-policy: acorn:999000",
+      "exception expired on 2026-10-01",
+    ],
+    [
+      "malformed expiry",
+      "2026-02-30",
+      "fail",
+      1,
+      "::error::audit-policy: acorn:999000",
+      "exception expires must be a real YYYY-MM-DD calendar date",
+    ],
+    [
+      "future expiry",
+      "2026-12-01",
+      "fail",
+      0,
+      "acorn:999000",
+      "exception did not match a current audit finding",
+    ],
+  ])("checks an unmatched exception: %s", (_name, expires, mode, status, annotation, message) => {
+    const result = runAudit(
+      emptyNpmAuditReport(),
+      { B2_MCP_AUDIT_TODAY: "2026-11-01", B2_MCP_AUDIT_EXPIRED_EXCEPTION_MODE: mode },
+      policyWithException({ expires }),
+    );
+    expect(result.status).toBe(status);
+    expect(result.stderr).toContain(annotation);
+    expect(result.stderr).toContain(message);
+    expect(result.stderr).toContain("acorn:999000 exception did not match a current audit finding");
+  });
+
+  it("ships only documented advisory exceptions with valid expiry dates", () => {
+    // The audit gate enforces expiry against the real date.
     for (const entry of auditPolicy.allowedAdvisories) {
       expect(entry.name, "advisory exception must name a package").toBeTruthy();
       expect(entry.source, `${entry.name} exception must cite an advisory source`).toBeTruthy();
@@ -1961,9 +2004,14 @@ describe("supply-chain audit policy", () => {
         typeof entry.reason === "string" && entry.reason.trim().length > 0,
         `${entry.name} exception must document a reason`,
       ).toBe(true);
+      const expiry = entry.expires;
+      const parsed =
+        typeof expiry === "string" && /^\d{4}-\d{2}-\d{2}$/.test(expiry)
+          ? new Date(`${expiry}T00:00:00Z`)
+          : new Date(NaN);
       expect(
-        typeof entry.expires === "string" && entry.expires > today,
-        `${entry.name} exception must have a future expiry (got ${entry.expires})`,
+        !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === expiry,
+        `${entry.name} exception must have a real YYYY-MM-DD expiry (got ${expiry})`,
       ).toBe(true);
     }
   });

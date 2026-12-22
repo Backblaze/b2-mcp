@@ -618,9 +618,8 @@ detailed branch, artifact, and tarball workflow is in
 [`design-docs/supply-chain-security.md`](design-docs/supply-chain-security.md).
 
 Known exceptions must live in `audit-policy.json` with an expiry, maximum
-severity, dependency path, lockfile version/integrity, and rationale. The
-current policy has no exceptions; adding one requires explicit security-owner
-review.
+severity, dependency path, lockfile version/integrity, and rationale. Adding an
+exception requires explicit security-owner review.
 
 `scripts/audit-supply-chain.mjs` always runs a real `pnpm audit` outside
 `NODE_ENV=test`, refuses environment-injected audit fixtures in CI, sets bounded
@@ -628,8 +627,8 @@ npm fetch retry options, and retries transient registry/network failures before
 evaluating advisories. `scripts/check-supply-chain-denylist.mjs` runs without
 executing package lifecycle scripts, reports scanner/infrastructure failures
 separately from real detections, and also scans the `npm pack --dry-run` file
-list when `--packlist` is passed. Expired advisory exceptions fail the audit on pull
-requests and on the `main` deploy-gating path required by `mark-green`; the
+list when `--packlist` is passed. Expired advisory exceptions fail the audit
+even if they do not match a current finding. They fail the audit on pull requests and on the `main` deploy-gating path required by `mark-green`; the
 `ci-green` ref must not advance after an exception expiry without an affirmative
 policy update or exception removal. `B2_MCP_AUDIT_EXPIRED_EXCEPTION_MODE=warn`
 is reserved for non-gating reminder jobs or local operator checks and emits a

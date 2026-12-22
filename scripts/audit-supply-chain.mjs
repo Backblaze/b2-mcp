@@ -358,6 +358,9 @@ for (const vulnerability of Object.values(report.vulnerabilities ?? {})) {
 for (const key of [...allowed.keys()].sort()) {
   if (!matchedAllowed.has(key)) {
     console.warn(`audit-policy: ${key} exception did not match a current audit finding`);
+    const details = [];
+    recordExpiryFinding(key, allowed.get(key), details);
+    if (details.length > 0) failures.push(`${key}: ${details.join("; ")}`);
   }
 }
 
