@@ -1952,6 +1952,51 @@ describe("supply-chain audit policy", () => {
     expect(result.stderr).toContain("::error::audit-policy: new-vulnerable-package:999001");
   });
 
+  it.each([
+    [
+      "expired in fail mode",
+      "2026-10-01",
+      "fail",
+      1,
+      "::error::audit-policy: acorn:999000",
+      "exception expired on 2026-10-01",
+    ],
+    [
+      "expired in warn mode",
+      "2026-10-01",
+      "warn",
+      0,
+      "::warning::audit-policy: acorn:999000",
+      "exception expired on 2026-10-01",
+    ],
+    [
+      "malformed expiry",
+      "2026-02-30",
+      "fail",
+      1,
+      "::error::audit-policy: acorn:999000",
+      "exception expires must be a real YYYY-MM-DD calendar date",
+    ],
+    [
+      "future expiry",
+      "2026-12-01",
+      "fail",
+      0,
+      "acorn:999000",
+      "exception did not match a current audit finding",
+    ],
+  ])("checks an unmatched exception: %s", (_name, expires, mode, status, annotation, message) => {
+    const result = runAudit(
+      emptyNpmAuditReport(),
+      { B2_MCP_AUDIT_TODAY: "2026-11-01", B2_MCP_AUDIT_EXPIRED_EXCEPTION_MODE: mode },
+      policyWithException({ expires }),
+    );
+    expect(result.status).toBe(status);
+    expect(result.stderr).toContain(annotation);
+    expect(result.stderr).toContain(message);
+    expect(result.stderr).toContain("acorn:999000 exception did not match a current audit finding");
+  });
+
   it("ships only documented, unexpired advisory exceptions", () => {
     const today = new Date().toISOString().slice(0, 10);
     for (const entry of auditPolicy.allowedAdvisories) {
