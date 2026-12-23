@@ -35,6 +35,8 @@ overrides:
   '@anthropic-ai/mcpb>zod': 4.6.7
   # TSDoc's pinned parser still requests minimatch 10; doc lint supports 11.
   '@typescript-eslint/typescript-estree>minimatch': 11.0.10
+  # Keep the AWS SDK's browser detection dependency on the maintained 2.x line.
+  bowser: '>=2.15.0 <3'
   cross-spawn: '>=7.1.0 <8'
   # ws GHSA-xxxx (1251030, high, dev-only via the MCP inspector/wrangler): fixed in 8.23.0.
   ws: '>=8.23.0 <9'
