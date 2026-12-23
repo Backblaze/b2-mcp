@@ -9,6 +9,7 @@ overrides:
   '@eslint/config-array>minimatch': 11.0.10
   '@anthropic-ai/mcpb>zod': 4.6.7
   '@typescript-eslint/typescript-estree>minimatch': 11.0.10
+  bowser: '>=2.15.0 <3'
   cross-spawn: '>=7.1.0 <8'
   ws: '>=8.23.0 <9'
   external-editor>tmp: ^0.2.7
@@ -2462,8 +2463,8 @@ packages:
   blake3-wasm@2.1.5:
     resolution: {integrity: sha512-F1+K8EbfOZE49dtoPtmxUQrpXaBIl3ICvasLh+nJta0xkz+9kF/7uet9fLnwKqhDrmj6g+6K3Tw9yQPUg2ka5g==}
 
-  bowser@2.14.1:
-    resolution: {integrity: sha512-tzPjzCxygAKWFOJP011oxFHs57HzIhOEracIgAePE4pqB3LikALKnSzUyU4MGs9/iCEUuHlAJTjTc5M+u7YEGg==}
+  bowser@2.15.1:
+    resolution: {integrity: sha512-ma47ABeUiTsmG4McKDtGCgQSiTCatM97Mlbn13K42N1kPSFE14oN3WFMjtyL4KubhGvQTqYheKl4Qx2bJtMXLQ==}
 
   brace-expansion@1.1.21:
     resolution: {integrity: sha512-9zeA+KLZNNzglF2TPKRQEDyx6Yby7daAkuy8MiPzpXPsYDWi/DRM8jmwUDxokQjYqBpv5DgPiwD4h4ZZSy1Ujw==}
@@ -4351,7 +4352,7 @@ snapshots:
       '@smithy/core': 3.37.0
       '@smithy/signature-v4': 5.7.4
       '@smithy/types': 4.19.0
-      bowser: 2.14.1
+      bowser: 2.15.1
       tslib: 2.8.1
 
   '@aws-sdk/credential-provider-env@3.972.77':
@@ -6601,7 +6602,7 @@ snapshots:
 
   blake3-wasm@2.1.5: {}
 
-  bowser@2.14.1: {}
+  bowser@2.15.1: {}
 
   brace-expansion@1.1.21:
     dependencies:
